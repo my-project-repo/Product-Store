@@ -119,3 +119,5 @@ export const getCommentById = async (id: string) => {
     .where(eq(comments.id, id))
     .limit(1);
 };
+
+console.log("CODE RABBIT");
