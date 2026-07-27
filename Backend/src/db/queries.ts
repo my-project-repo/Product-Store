@@ -1,19 +1,31 @@
 import { desc, eq } from "drizzle-orm";
 import { db } from "./index.js";
 import { products, comments, users } from "./schema.js";
-import type { newUser, newComment, newProduct } from "./schema.js";
+import type {
+  newUser,
+  newComment,
+  newProduct,
+  Product,
+  Comment,
+  User,
+} from "./schema.js";
 
-export const createUser = async (data: newUser) => {
+// ==================== USER QUERIES ====================
+
+export const createUser = async (data: newUser): Promise<User | undefined> => {
   const [user] = await db.insert(users).values(data).returning();
   return user;
 };
 
-export const getUserById = async (id: string) => {
+export const getUserById = async (id: string): Promise<User | undefined> => {
   const [user] = await db.select().from(users).where(eq(users.id, id)).limit(1);
   return user;
 };
 
-export const updateUser = async (id: string, data: Partial<newUser>) => {
+export const updateUser = async (
+  id: string,
+  data: Partial<newUser>,
+): Promise<User | undefined> => {
   const [user] = await db
     .update(users)
     .set(data)
@@ -22,7 +34,7 @@ export const updateUser = async (id: string, data: Partial<newUser>) => {
   return user;
 };
 
-export const upsertUser = async (data: newUser) => {
+export const upsertUser = async (data: newUser): Promise<User | undefined> => {
   const [user] = await db
     .insert(users)
     .values(data)
@@ -34,13 +46,16 @@ export const upsertUser = async (data: newUser) => {
   return user;
 };
 
-// PRODUCT QUERIES
-export const createProduct = async (data: newProduct) => {
+// ==================== PRODUCT QUERIES ====================
+
+export const createProduct = async (
+  data: newProduct,
+): Promise<Product | undefined> => {
   const [product] = await db.insert(products).values(data).returning();
   return product;
 };
 
-export const getAllProducts = async () => {
+export const getAllProducts = async (): Promise<Product[]> => {
   const data = await db
     .select()
     .from(products)
@@ -48,16 +63,20 @@ export const getAllProducts = async () => {
   return data;
 };
 
-export const getProductById = async (id: string) => {
-  return db
+export const getProductById = async (
+  id: string,
+): Promise<Product | undefined> => {
+  const [product] = await db
     .select()
     .from(products)
-    .leftJoin(users, eq(products.userId, users.id))
     .where(eq(products.id, id))
     .limit(1);
+  return product;
 };
 
-export const getProductsByUserId = async (userId: string) => {
+export const getProductsByUserId = async (
+  userId: string,
+): Promise<Product[]> => {
   return db
     .select()
     .from(products)
@@ -65,7 +84,11 @@ export const getProductsByUserId = async (userId: string) => {
     .orderBy(desc(products.createdAt));
 };
 
-export const updateProduct = async (id: string, data: Partial<newProduct>) => {
+export const updateProduct = async (
+  id: string,
+  data: Partial<newProduct>,
+): Promise<Product | undefined> => {
+  // Check if product exists (optional - you can skip this check)
   const existingProduct = await getProductById(id);
   if (!existingProduct) {
     throw new Error(`Product with id ${id} not found`);
@@ -79,7 +102,10 @@ export const updateProduct = async (id: string, data: Partial<newProduct>) => {
   return product;
 };
 
-export const deleteProduct = async (id: string) => {
+export const deleteProduct = async (
+  id: string,
+): Promise<Product | undefined> => {
+  // Check if product exists (optional - you can skip this check)
   const existingProduct = await getProductById(id);
   if (!existingProduct) {
     throw new Error(`Product with id ${id} not found`);
@@ -92,13 +118,30 @@ export const deleteProduct = async (id: string) => {
   return product;
 };
 
-// COMMENT QUERIES
-export const createComment = async (data: newComment) => {
+// ==================== COMMENT QUERIES ====================
+
+export const createComment = async (
+  data: newComment,
+): Promise<Comment | undefined> => {
   const [comment] = await db.insert(comments).values(data).returning();
   return comment;
 };
 
-export const deleteComment = async (id: string) => {
+export const getCommentById = async (
+  id: string,
+): Promise<Comment | undefined> => {
+  const [comment] = await db
+    .select()
+    .from(comments)
+    .where(eq(comments.id, id))
+    .limit(1);
+  return comment;
+};
+
+export const deleteComment = async (
+  id: string,
+): Promise<Comment | undefined> => {
+  // Check if comment exists (optional - you can skip this check)
   const existingComment = await getCommentById(id);
   if (!existingComment) {
     throw new Error(`Comment with id ${id} not found`);
@@ -111,13 +154,13 @@ export const deleteComment = async (id: string) => {
   return comment;
 };
 
-export const getCommentById = async (id: string) => {
+// Optional: Add a helper to get comments by product
+export const getCommentsByProductId = async (
+  productId: string,
+): Promise<Comment[]> => {
   return db
     .select()
     .from(comments)
-    .leftJoin(users, eq(comments.userId, users.id))
-    .where(eq(comments.id, id))
-    .limit(1);
+    .where(eq(comments.productId, productId))
+    .orderBy(desc(comments.createdAt));
 };
-
-console.log("CODE RABBIT");
