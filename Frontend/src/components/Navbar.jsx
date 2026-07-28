@@ -7,11 +7,11 @@ const Navbar = () => {
   const { isSignedIn } = useAuth();
   return (
     <div className="navbar bg-base-300">
-      <div className="max-w-9xl mx-auto w-full px-10 flex justify-between items-center">
+      <div className="max-w-9xl mx-auto w-full px-4 flex justify-between items-center">
         <div className="flex-1">
           <Link to="/" className="btn btn-ghost gap-2">
             <ShoppingBagIcon className="size-5 text-primary" />
-            <span className="text-lg font-bold">Productify</span>
+            <span className="text-lg font-bold">Product Store</span>
           </Link>
         </div>
         <div className="flex gap-4 items-center">

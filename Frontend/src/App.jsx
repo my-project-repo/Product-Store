@@ -12,7 +12,7 @@ import {
 import useAuthReq from "./hooks/useAuthReq";
 import useUserSync from "./hooks/useUserSync";
 
-import { Route, Routes } from "react-router";
+import { Navigate, Route, Routes } from "react-router";
 const App = () => {
   const { isClerkLoaded, isSignedIn } = useAuthReq();
   useUserSync();
@@ -23,8 +23,14 @@ const App = () => {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/product/:id" element={<ProductPage />} />
-          <Route path="/profile" element={<ProfilePage />} />
-          <Route path="/create" element={<CreatePage />} />
+          <Route
+            path="/profile"
+            element={isSignedIn ? <ProfilePage /> : <Navigate to={"/"} />}
+          />
+          <Route
+            path="/create"
+            element={isSignedIn ? <CreatePage /> : <Navigate to={"/"} />}
+          />
           <Route path="/edit" element={<EditProductPage />} />
         </Routes>
       </main>
