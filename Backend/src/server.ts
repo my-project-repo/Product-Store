@@ -9,7 +9,7 @@ const app = express();
 const PORT = ENV.PORT;
 //middlewares
 app.use(express.json());
-app.use(cors({ origin: ENV.F_URL }));
+app.use(cors({ origin: ENV.F_URL, credentials: true }));
 app.use(clerkMiddleware());
 app.use(express.urlencoded({ extended: true }));
 
