@@ -63,15 +63,29 @@ export const getAllProducts = async (): Promise<Product[]> => {
   return data;
 };
 
-export const getProductById = async (
-  id: string,
-): Promise<Product | undefined> => {
+export const getProductById = async (id: string) => {
+  // Fetch product
   const [product] = await db
     .select()
     .from(products)
     .where(eq(products.id, id))
     .limit(1);
-  return product;
+
+  if (!product) return undefined;
+
+  // Fetch comments with user info
+  const productComments = await db
+    .select()
+    .from(comments)
+    .leftJoin(users, eq(comments.userId, users.id))
+    .where(eq(comments.productId, id))
+    .orderBy(desc(comments.createdAt));
+
+  // Format the comments
+  return {
+    ...product,
+    comments: productComments,
+  };
 };
 
 export const getProductsByUserId = async (
