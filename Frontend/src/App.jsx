@@ -31,7 +31,10 @@ const App = () => {
             path="/create"
             element={isSignedIn ? <CreatePage /> : <Navigate to={"/"} />}
           />
-          <Route path="/edit" element={<EditProductPage />} />
+          <Route
+            path="/edit/:id"
+            element={isSignedIn ? <EditProductPage /> : <Navigate to={"/"} />}
+          />
         </Routes>
       </main>
     </div>
