@@ -27,6 +27,7 @@ A modern full-stack **Product Store** application built with **React**, **Node.j
 - Vite
 - React Router
 - Axios
+- Tanstack Query
 - Tailwind CSS
 - DaisyUI
 - Clerk Authentication
